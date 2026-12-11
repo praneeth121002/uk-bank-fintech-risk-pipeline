@@ -1,0 +1,20 @@
+ticker,name,sector
+HSBA.L,HSBC Holdings,bank
+BARC.L,Barclays,bank
+LLOY.L,Lloyds Banking Group,bank
+NWG.L,NatWest Group,bank
+STAN.L,Standard Chartered,bank
+INVP.L,Investec,bank
+CBG.L,Close Brothers,bank
+OSB.L,OSB Group,bank
+PAG.L,Paragon Banking Group,bank
+STB.L,Secure Trust Bank,bank
+WISE.L,Wise,fintech
+FCH.L,Funding Circle,fintech
+LINV.L,LendInvest,fintech
+PLUS.L,Plus500,fintech
+IGG.L,IG Group,fintech
+CMCX.L,CMC Markets,fintech
+AJB.L,AJ Bell,fintech
+BOKU.L,Boku,fintech
+GBG.L,GB Group,fintech

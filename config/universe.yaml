@@ -8,6 +8,7 @@ benchmark:
   ticker: "^FTAS"        # FTSE All-Share, used for beta
   name: "FTSE All-Share"
 
+# news_query: phrases separated by | are searched as alternatives (OR).
 banks:
   - {ticker: HSBA.L, name: HSBC Holdings,          news_query: "HSBC"}
   - {ticker: BARC.L, name: Barclays,               news_query: "Barclays"}
@@ -21,15 +22,15 @@ banks:
   - {ticker: STB.L,  name: Secure Trust Bank,      news_query: "Secure Trust Bank"}
 
 fintechs:
-  - {ticker: WISE.L, name: Wise,                   news_query: "Wise plc"}
+  - {ticker: WISE.L, name: Wise,                   news_query: "Wise plc | Wise shares | Wise payments"}
   - {ticker: FCH.L,  name: Funding Circle,         news_query: "Funding Circle"}
   - {ticker: LINV.L, name: LendInvest,             news_query: "LendInvest"}
   - {ticker: PLUS.L, name: Plus500,                news_query: "Plus500"}
   - {ticker: IGG.L,  name: IG Group,               news_query: "IG Group"}
   - {ticker: CMCX.L, name: CMC Markets,            news_query: "CMC Markets"}
   - {ticker: AJB.L,  name: AJ Bell,                news_query: "AJ Bell"}
-  - {ticker: BOKU.L, name: Boku,                   news_query: "Boku payments"}
-  - {ticker: GBG.L,  name: GB Group,               news_query: "GBG identity"}
+  - {ticker: BOKU.L, name: Boku,                   news_query: "Boku"}
+  - {ticker: GBG.L,  name: GB Group,               news_query: "GB Group | GBG plc | GBG shares"}
 
 reserves:
   - {ticker: MONY.L, name: MONY Group,             news_query: "MONY Group", sector: fintech}

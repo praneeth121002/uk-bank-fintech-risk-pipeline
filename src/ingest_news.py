@@ -27,8 +27,14 @@ def _id(ticker: str, title: str) -> str:
     return hashlib.sha1(f"{ticker}|{title.strip().lower()}".encode()).hexdigest()[:16]
 
 
+def _or_query(query: str) -> str:
+    """'A | B' -> '("A" OR "B")'; a single phrase -> '"A"'."""
+    parts = [f'"{p.strip()}"' for p in query.split("|") if p.strip()]
+    return parts[0] if len(parts) == 1 else "(" + " OR ".join(parts) + ")"
+
+
 def google_rss(ticker: str, query: str) -> list[dict]:
-    q = urllib.parse.quote(f'"{query}" when:7d')
+    q = urllib.parse.quote(f"{_or_query(query)} when:7d")
     feed = feedparser.parse(GOOGLE_RSS.format(q=q))
     rows = []
     for e in feed.entries:
@@ -46,7 +52,7 @@ def google_rss(ticker: str, query: str) -> list[dict]:
 
 
 def gdelt(ticker: str, query: str, days: int = 30) -> list[dict]:
-    params = {"query": f'"{query}" sourcelang:english', "mode": "ArtList", "format": "json",
+    params = {"query": f"{_or_query(query)} sourcelang:english", "mode": "ArtList", "format": "json",
               "maxrecords": 250, "timespan": f"{days}d", "sort": "DateDesc"}
     r = requests.get(GDELT_URL, params=params, timeout=60)
     if r.status_code != 200 or not r.text.strip().startswith("{"):

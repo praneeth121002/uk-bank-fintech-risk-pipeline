@@ -4,6 +4,19 @@ from __future__ import annotations
 import pandas as pd
 
 
+def _enter_with_rearm(dd: pd.Series, thr: float) -> pd.Series:
+    """True on the day drawdown first falls below thr; re-arms only after it recovers above thr/2."""
+    armed, out = True, []
+    for v in dd:
+        hit = bool(armed and v <= thr)
+        if hit:
+            armed = False
+        elif v > thr / 2:
+            armed = True
+        out.append(hit)
+    return pd.Series(out, index=dd.index)
+
+
 def build(roll: pd.DataFrame, daily_sent: pd.DataFrame, thresholds: dict, window: int) -> pd.DataFrame:
     df = roll.copy()
     var_col = f"var_{window}d"
@@ -14,14 +27,17 @@ def build(roll: pd.DataFrame, daily_sent: pd.DataFrame, thresholds: dict, window
         hit = df[df["ret"] < -df["prev_var"]]
         alerts.append(hit.assign(alert="VaR breach", value=hit["ret"], threshold=-hit["prev_var"]))
 
-    df["prev_dd"] = df.groupby("ticker")["drawdown"].shift(1)
-    first_dd = df[(df["drawdown"] <= thresholds["drawdown_pct"]) & (df["prev_dd"] > thresholds["drawdown_pct"])]
-    alerts.append(first_dd.assign(alert="Drawdown threshold crossed", value=first_dd["drawdown"],
-                                  threshold=thresholds["drawdown_pct"]))
+    # Regime alerts fire once on entry, not every day the condition holds.
+    dd_thr = thresholds["drawdown_pct"]
+    df["dd_alert"] = df.groupby("ticker")["drawdown"].transform(lambda x: _enter_with_rearm(x, dd_thr))
+    hit = df[df["dd_alert"]]
+    alerts.append(hit.assign(alert="Drawdown threshold crossed", value=hit["drawdown"], threshold=dd_thr))
 
-    spike = df[df["vol_20d"] > thresholds["vol_spike_ratio"] * df["vol_250d_avg"]]
-    alerts.append(spike.assign(alert="Volatility spike", value=spike["vol_20d"],
-                               threshold=thresholds["vol_spike_ratio"] * spike["vol_250d_avg"]))
+    df["vol_thr"] = thresholds["vol_spike_ratio"] * df["vol_250d_avg"]
+    in_spike = df["vol_20d"] > df["vol_thr"]
+    prev = in_spike.groupby(df["ticker"]).shift(1, fill_value=False)
+    hit = df[in_spike & ~prev]
+    alerts.append(hit.assign(alert="Volatility spike", value=hit["vol_20d"], threshold=hit["vol_thr"]))
 
     if not daily_sent.empty:
         s = daily_sent.sort_values("date").copy()

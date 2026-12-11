@@ -13,6 +13,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
+from statsmodels.tools.sm_exceptions import InfeasibleTestError
 from statsmodels.tsa.stattools import grangercausalitytests
 
 
@@ -52,13 +53,17 @@ def panel_regressions(panel: pd.DataFrame) -> pd.DataFrame:
 def granger(panel: pd.DataFrame, maxlag: int = 3) -> pd.DataFrame:
     rows = []
     for t, d in panel.groupby("ticker"):
+        news_days = (d["no_news"] == 0).sum()
         d = d[["ret", "sent_mean"]].dropna()
-        if len(d) < 60 or d["sent_mean"].std() == 0:
+        if len(d) < 60 or news_days < 30:  # too little news history for a meaningful test
             continue
-        res = grangercausalitytests(d[["ret", "sent_mean"]], maxlag=maxlag)
+        try:
+            res = grangercausalitytests(d[["ret", "sent_mean"]], maxlag=maxlag)
+        except InfeasibleTestError:
+            continue
         for lag, r in res.items():
             rows.append({"ticker": t, "lag": lag, "f_p": r[0]["ssr_ftest"][1]})
-    return pd.DataFrame(rows)
+    return pd.DataFrame(rows, columns=["ticker", "lag", "f_p"])
 
 
 def run_all(rets, bench, daily_sent, sectors) -> dict[str, pd.DataFrame]:

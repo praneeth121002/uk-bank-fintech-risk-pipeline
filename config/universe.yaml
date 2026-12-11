@@ -1,0 +1,53 @@
+# Firm universe: 10 UK banks + 9 LSE-listed UK fintechs.
+# Tickers use Yahoo Finance codes (".L" = London Stock Exchange).
+# Run `python -m src.check_universe` before each milestone: listings change
+# (e.g. Wise has been moving its primary listing to the US), and any firm that
+# stops returning prices should be swapped for a reserve below and noted in the report.
+
+benchmark:
+  ticker: "^FTAS"        # FTSE All-Share, used for beta
+  name: "FTSE All-Share"
+
+banks:
+  - {ticker: HSBA.L, name: HSBC Holdings,          news_query: "HSBC"}
+  - {ticker: BARC.L, name: Barclays,               news_query: "Barclays"}
+  - {ticker: LLOY.L, name: Lloyds Banking Group,   news_query: "Lloyds Banking Group"}
+  - {ticker: NWG.L,  name: NatWest Group,          news_query: "NatWest"}
+  - {ticker: STAN.L, name: Standard Chartered,     news_query: "Standard Chartered"}
+  - {ticker: INVP.L, name: Investec,               news_query: "Investec"}
+  - {ticker: CBG.L,  name: Close Brothers,         news_query: "Close Brothers"}
+  - {ticker: OSB.L,  name: OSB Group,              news_query: "OSB Group"}
+  - {ticker: PAG.L,  name: Paragon Banking Group,  news_query: "Paragon Banking"}
+  - {ticker: STB.L,  name: Secure Trust Bank,      news_query: "Secure Trust Bank"}
+
+fintechs:
+  - {ticker: WISE.L, name: Wise,                   news_query: "Wise plc"}
+  - {ticker: FCH.L,  name: Funding Circle,         news_query: "Funding Circle"}
+  - {ticker: LINV.L, name: LendInvest,             news_query: "LendInvest"}
+  - {ticker: PLUS.L, name: Plus500,                news_query: "Plus500"}
+  - {ticker: IGG.L,  name: IG Group,               news_query: "IG Group"}
+  - {ticker: CMCX.L, name: CMC Markets,            news_query: "CMC Markets"}
+  - {ticker: AJB.L,  name: AJ Bell,                news_query: "AJ Bell"}
+  - {ticker: BOKU.L, name: Boku,                   news_query: "Boku payments"}
+  - {ticker: GBG.L,  name: GB Group,               news_query: "GBG identity"}
+
+reserves:
+  - {ticker: MONY.L, name: MONY Group,             news_query: "MONY Group", sector: fintech}
+  - {ticker: SHAW.L, name: Shawbrook,              news_query: "Shawbrook", sector: bank}
+
+rates:
+  # Bank of England Interactive Database (IADB) series codes
+  IUDBEDR: Official Bank Rate
+  IUDSOIA: SONIA
+  IUDMNPY: 10-year nominal gilt par yield
+
+settings:
+  history_start: "2019-01-01"
+  intraday_interval: "15m"      # yfinance intraday (last 60 days only)
+  var_confidence: 0.95
+  rolling_window_days: 60
+  alert_thresholds:
+    var_breach: true            # alert when daily loss exceeds rolling 95% VaR
+    drawdown_pct: -0.20         # alert when drawdown from peak is worse than -20%
+    sentiment_z: -2.0           # alert when daily sentiment z-score is below -2
+    vol_spike_ratio: 1.5        # alert when 20d vol > 1.5x its 250d average

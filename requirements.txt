@@ -1,0 +1,12 @@
+pandas>=2.2
+numpy>=1.26
+pyyaml>=6.0
+requests>=2.31
+yfinance>=0.2.54
+feedparser>=6.0
+scipy>=1.11
+statsmodels>=0.14
+scikit-learn>=1.4
+# FinBERT (CPU is fine for headlines; ~440 MB model download on first run)
+transformers>=4.40
+torch>=2.2

@@ -2012,6 +2012,7 @@ date,series,value,series_name
 2026-12-15,IUDBEDR,4.0,Official Bank Rate
 2026-12-16,IUDBEDR,4.0,Official Bank Rate
 2026-12-17,IUDBEDR,4.0,Official Bank Rate
+2026-12-18,IUDBEDR,4.0,Official Bank Rate
 2019-01-02,IUDSOIA,0.7044,SONIA
 2019-01-03,IUDSOIA,0.7048,SONIA
 2019-01-04,IUDSOIA,0.7046,SONIA
@@ -4024,6 +4025,7 @@ date,series,value,series_name
 2026-12-14,IUDSOIA,3.9862,SONIA
 2026-12-15,IUDSOIA,3.9852,SONIA
 2026-12-16,IUDSOIA,3.9867,SONIA
+2026-12-17,IUDSOIA,3.9875,SONIA
 2019-01-02,IUDMNPY,1.2544,10-year nominal gilt par yield
 2019-01-03,IUDMNPY,1.223,10-year nominal gilt par yield
 2019-01-04,IUDMNPY,1.326,10-year nominal gilt par yield
@@ -6036,3 +6038,4 @@ date,series,value,series_name
 2026-12-14,IUDMNPY,4.9753,10-year nominal gilt par yield
 2026-12-15,IUDMNPY,4.9374,10-year nominal gilt par yield
 2026-12-16,IUDMNPY,4.9287,10-year nominal gilt par yield
+2026-12-17,IUDMNPY,5.0,10-year nominal gilt par yield

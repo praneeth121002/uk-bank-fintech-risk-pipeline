@@ -50,12 +50,18 @@ def run() -> None:
     log.info("Scored: %d", upsert(scores, "sentiment", ["headline_id"]))
 
 
-def daily_sentiment(news: pd.DataFrame, sentiment: pd.DataFrame) -> pd.DataFrame:
-    """Aggregate to firm-day. Headlines after the 16:30 London close count toward the next day."""
+def daily_sentiment(news: pd.DataFrame, sentiment: pd.DataFrame, trading_days) -> pd.DataFrame:
+    """Aggregate to firm and trading day. Headlines after the 16:30 London close, at weekends or on
+    bank holidays count toward the next trading day; those still waiting for one are held back."""
     df = news.merge(sentiment, on="headline_id")
     ts = pd.to_datetime(df["published_utc"], utc=True).dt.tz_convert("Europe/London")
     after_close = (ts.dt.hour * 60 + ts.dt.minute) >= 16 * 60 + 30
-    df["date"] = (ts.dt.normalize() + pd.to_timedelta(after_close.astype(int), unit="D")).dt.strftime("%Y-%m-%d")
+    # Move the calendar date on by a day, not by 24 hours, so clock changes cannot shift it.
+    day = ts.dt.tz_localize(None).dt.normalize() + pd.to_timedelta(after_close.astype(int), unit="D")
+    tdays = pd.DatetimeIndex(sorted(pd.to_datetime(list(trading_days)).unique()))
+    pos = tdays.searchsorted(day)
+    df["date"] = [tdays[i].strftime("%Y-%m-%d") if i < len(tdays) else None for i in pos]
+    df = df.dropna(subset=["date"])
     g = df.groupby(["ticker", "date"])
     return g.agg(sent_mean=("score", "mean"), n_headlines=("score", "size"),
                  share_neg=("label", lambda s: (s == "negative").mean())).reset_index()

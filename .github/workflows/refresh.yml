@@ -1,14 +1,15 @@
 # Free cloud option: GitHub Actions runs the pipeline on a schedule and commits
 # the refreshed Power BI CSVs back to the repo. Public repos: unlimited minutes.
-# Private repos: 2,000 free minutes/month (a run takes ~3-6 min, so roughly
-# every 30 min in UK market hours on weekdays fits only on a public repo;
-# use hourly or fewer runs on a private one).
+# Private repos: 2,000 free minutes/month, enough for hourly runs in UK market hours.
+# GitHub delays or drops scheduled runs at busy times, above all on the hour and half hour.
+# From 14 to 23 Dec 2026 the old half-hourly schedule gave only 1 to 3 saved runs a weekday, so this one
+# asks for one run an hour at an off-peak minute. data/powerbi/pipeline_runs.csv records each run.
 name: refresh-pipeline
 
 on:
   schedule:
-    - cron: "*/30 7-16 * * 1-5"   # every 30 min, 07:00-16:59 UTC, Mon-Fri
-    - cron: "0 22 * * *"          # nightly full refresh incl. GDELT back-fill
+    - cron: "17 7-16 * * 1-5"     # hourly, 07:17-16:17 UTC, Mon-Fri
+    - cron: "43 21 * * *"         # nightly full refresh incl. GDELT back-fill
   workflow_dispatch: {}
 
 permissions:
@@ -32,6 +33,9 @@ jobs:
         run: |
           pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements.txt
+          pip install pytest
+      - name: Test before touching the data
+        run: python -m pytest -q
       - name: Cache FinBERT model
         uses: actions/cache@v4
         with:
@@ -39,7 +43,7 @@ jobs:
           key: finbert-v1
       - name: Run pipeline
         run: |
-          if [ "${{ github.event.schedule }}" = "0 22 * * *" ]; then
+          if [ "${{ github.event.schedule }}" = "43 21 * * *" ]; then
             python run_pipeline.py --gdelt
           else
             python run_pipeline.py --intraday

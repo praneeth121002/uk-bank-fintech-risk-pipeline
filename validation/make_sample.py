@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from src import relevance
 from src.common import firms, read_table
 
 OUT = Path(__file__).parent / "labelling_sheet.csv"
@@ -26,6 +27,9 @@ if __name__ == "__main__":
     news = read_table("news").drop_duplicates("headline")
     if news.empty:
         raise SystemExit("No headlines yet: run `python -m src.ingest_news --gdelt` first.")
+    f = firms()  # label only headlines that the analysis uses
+    news = relevance.flag(news, dict(zip(f.ticker, f.aliases)))
+    news = news[news["relevant"]]
     per_firm = -(-args.n // news["ticker"].nunique())
     shuffled = news.sample(frac=1, random_state=args.seed)
     sample = shuffled.groupby("ticker").head(per_firm)

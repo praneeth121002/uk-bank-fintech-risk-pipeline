@@ -9,32 +9,33 @@ benchmark:
   name: "FTSE All-Share"
 
 # news_query: phrases separated by | are searched as alternatives (OR).
+# aliases: names that must appear in a headline for it to count as news about the firm (src/relevance.py).
 banks:
-  - {ticker: HSBA.L, name: HSBC Holdings,          news_query: "HSBC"}
-  - {ticker: BARC.L, name: Barclays,               news_query: "Barclays"}
-  - {ticker: LLOY.L, name: Lloyds Banking Group,   news_query: "Lloyds Banking Group"}
-  - {ticker: NWG.L,  name: NatWest Group,          news_query: "NatWest"}
-  - {ticker: STAN.L, name: Standard Chartered,     news_query: "Standard Chartered"}
-  - {ticker: INVP.L, name: Investec,               news_query: "Investec"}
-  - {ticker: CBG.L,  name: Close Brothers,         news_query: "Close Brothers"}
-  - {ticker: OSB.L,  name: OSB Group,              news_query: "OSB Group"}
-  - {ticker: PAG.L,  name: Paragon Banking Group,  news_query: "Paragon Banking"}
-  - {ticker: STB.L,  name: Secure Trust Bank,      news_query: "Secure Trust Bank"}
+  - {ticker: HSBA.L, name: HSBC Holdings,          news_query: "HSBC", aliases: ["HSBC"]}
+  - {ticker: BARC.L, name: Barclays,               news_query: "Barclays", aliases: ["Barclays"]}
+  - {ticker: LLOY.L, name: Lloyds Banking Group,   news_query: "Lloyds Banking Group", aliases: ["Lloyds Banking Group", "Lloyds Bank", "Lloyds"]}
+  - {ticker: NWG.L,  name: NatWest Group,          news_query: "NatWest", aliases: ["NatWest"]}
+  - {ticker: STAN.L, name: Standard Chartered,     news_query: "Standard Chartered", aliases: ["Standard Chartered", "StanChart"]}
+  - {ticker: INVP.L, name: Investec,               news_query: "Investec", aliases: ["Investec"]}
+  - {ticker: CBG.L,  name: Close Brothers,         news_query: "Close Brothers", aliases: ["Close Brothers"]}
+  - {ticker: OSB.L,  name: OSB Group,              news_query: "OSB Group", aliases: ["OSB Group", "OSB", "OneSavings Bank"]}
+  - {ticker: PAG.L,  name: Paragon Banking Group,  news_query: "Paragon Banking", aliases: ["Paragon Banking", "Paragon Bank"]}
+  - {ticker: STB.L,  name: Secure Trust Bank,      news_query: "Secure Trust Bank", aliases: ["Secure Trust Bank", "Secure Trust"]}
 
 fintechs:
-  - {ticker: WISE.L, name: Wise,                   news_query: "Wise plc | Wise shares | Wise payments"}
-  - {ticker: FCH.L,  name: Funding Circle,         news_query: "Funding Circle"}
-  - {ticker: LINV.L, name: LendInvest,             news_query: "LendInvest"}
-  - {ticker: PLUS.L, name: Plus500,                news_query: "Plus500"}
-  - {ticker: IGG.L,  name: IG Group,               news_query: "IG Group"}
-  - {ticker: CMCX.L, name: CMC Markets,            news_query: "CMC Markets"}
-  - {ticker: AJB.L,  name: AJ Bell,                news_query: "AJ Bell"}
-  - {ticker: BOKU.L, name: Boku,                   news_query: "Boku"}
-  - {ticker: GBG.L,  name: GB Group,               news_query: "GB Group | GBG plc | GBG shares"}
+  - {ticker: WISE.L, name: Wise,                   news_query: "Wise plc | Wise shares | Wise payments", aliases: ["Wise"]}
+  - {ticker: FCH.L,  name: Funding Circle,         news_query: "Funding Circle", aliases: ["Funding Circle"]}
+  - {ticker: LINV.L, name: LendInvest,             news_query: "LendInvest", aliases: ["LendInvest"]}
+  - {ticker: PLUS.L, name: Plus500,                news_query: "Plus500", aliases: ["Plus500"]}
+  - {ticker: IGG.L,  name: IG Group,               news_query: "IG Group", aliases: ["IG Group"]}
+  - {ticker: CMCX.L, name: CMC Markets,            news_query: "CMC Markets", aliases: ["CMC Markets"]}
+  - {ticker: AJB.L,  name: AJ Bell,                news_query: "AJ Bell", aliases: ["AJ Bell"]}
+  - {ticker: BOKU.L, name: Boku,                   news_query: "Boku", aliases: ["Boku"]}
+  - {ticker: GBG.L,  name: GB Group,               news_query: "GB Group | GBG plc | GBG shares", aliases: ["GB Group", "GBG plc", "GBG"]}
 
 reserves:
-  - {ticker: MONY.L, name: MONY Group,             news_query: "MONY Group", sector: fintech}
-  - {ticker: SHAW.L, name: Shawbrook,              news_query: "Shawbrook", sector: bank}
+  - {ticker: MONY.L, name: MONY Group,             news_query: "MONY Group", sector: fintech, aliases: ["MONY Group"]}
+  - {ticker: SHAW.L, name: Shawbrook,              news_query: "Shawbrook", sector: bank, aliases: ["Shawbrook"]}
 
 rates:
   # Bank of England Interactive Database (IADB) series codes
@@ -47,6 +48,8 @@ settings:
   intraday_interval: "15m"      # yfinance intraday (last 60 days only)
   var_confidence: 0.95
   rolling_window_days: 60
+  rq2_start: "2026-12-04"       # first day fully covered by live news (collection began 11 Dec, reaching back 7 days)
+  rq2_min_firm_days: 200        # RQ2 tests stay switched off until this many firm-days have news
   alert_thresholds:
     var_breach: true            # alert when daily loss exceeds rolling 95% VaR
     drawdown_pct: -0.20         # alert when drawdown from peak is worse than -20%

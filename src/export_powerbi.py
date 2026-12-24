@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from . import alerts, risk_metrics, sentiment_tests
+from . import alerts, relevance, risk_metrics, sentiment_tests
 from .common import POWERBI_DIR, firms, get_logger, load_config, read_table
 from .sentiment import daily_sentiment
 
@@ -20,13 +20,15 @@ def run() -> None:
     prices = read_table("prices_daily")
     rets = risk_metrics.returns_wide(prices)
     news, sent = read_table("news"), read_table("sentiment")
-    dsent = daily_sentiment(news, sent) if not (news.empty or sent.empty) else pd.DataFrame(
+    if not news.empty:
+        news = relevance.flag(news, dict(zip(dim.ticker, dim.aliases)))
+    dsent = daily_sentiment(news[news["relevant"]], sent, rets.index) if not (news.empty or sent.empty) else pd.DataFrame(
         columns=["ticker", "date", "sent_mean", "n_headlines", "share_neg"])
 
     summary = risk_metrics.summary(rets, bench, sectors, s["var_confidence"])
     roll = risk_metrics.rolling(rets, bench, s["rolling_window_days"], s["var_confidence"])
     out = {
-        "dim_firm": dim.drop(columns=["news_query"]),
+        "dim_firm": dim.drop(columns=["news_query", "aliases"]),
         "fact_prices": prices,
         "fact_risk_daily": roll,
         "rq1_summary": summary,
@@ -38,7 +40,8 @@ def run() -> None:
     }
     if not news.empty and not sent.empty:
         out["fact_headlines"] = news.merge(sent, on="headline_id")
-        out.update({k: v for k, v in sentiment_tests.run_all(rets, bench, dsent, sectors).items() if k != "rq2_panel"})
+        rq2 = sentiment_tests.run_all(rets, bench, dsent, sectors, s["rq2_start"], s["rq2_min_firm_days"])
+        out.update({k: v for k, v in rq2.items() if k != "rq2_panel"})
 
     POWERBI_DIR.mkdir(parents=True, exist_ok=True)
     for name, df in out.items():

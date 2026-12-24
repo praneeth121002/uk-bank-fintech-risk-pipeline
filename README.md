@@ -51,6 +51,10 @@ python -m src.check_universe
 python run_pipeline.py --gdelt        # first run: history + 30 days of headlines
 ```
 
+## Tests
+
+`pip install pytest`, then `python -m pytest -q`. The scheduled run does this first and stops if a test fails.
+
 ## December milestone: FinBERT check on 200 headlines
 
 1. `python run_pipeline.py --gdelt` to collect headlines.
@@ -68,14 +72,16 @@ Don't validate on the Financial PhraseBank: FinBERT was trained on it.
 
 Get Data > Text/CSV (or Folder) on `data/powerbi/`. Tables: `dim_firm` (link on `ticker`),
 `fact_prices`, `fact_risk_daily`, `fact_sentiment_daily`, `fact_headlines`, `fact_rates` (link on `date`
-via a date table), `rq1_summary`, `rq1_sector_tests`, `rq2_regressions`, `rq2_granger`, `alerts`, `last_refresh`.
+via a date table), `rq1_summary`, `rq1_sector_tests`, `rq2_regressions`, `rq2_granger`, `rq2_status`, `alerts`, `pipeline_runs`, `last_refresh`.
 If the pipeline runs in the cloud, point Power BI at the hosted CSVs and set scheduled refresh
 (Power BI Pro allows 8 refreshes a day).
 
 ## Method notes for the report
 
 - Log returns; historical-simulation VaR/CVaR at 95%; beta against FTSE All-Share; rolling window 60 days.
-- Headlines after the 16:30 London close count toward the next trading day, so there is no look-ahead.
+- Headlines after the 16:30 London close, at weekends or on bank holidays count toward the next trading day, so there is no look-ahead.
+- Only headlines about the firm itself are analysed (`src/relevance.py`): sponsorship, quote pages and analysts' notes on other companies are kept in the data but flagged `relevant = False`.
+- RQ2 uses only days since live news collection began, and runs once 200 firm-days have news.
 - RQ2 days with no news get sentiment 0 plus a `no_news` flag; standard errors are clustered by date.
 - Alerts use the previous day's VaR, so a breach is judged against a forecast made before the day.
 - Yahoo Finance and Google News RSS are unofficial free feeds: cite them as limitations.
